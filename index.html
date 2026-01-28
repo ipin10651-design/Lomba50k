@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Lomba Code</title>
+<style>
+body{background:#020617;color:white;font-family:Arial;padding:20px}
+.box{max-width:600px;margin:auto;padding:25px;border-radius:20px;box-shadow:0 0 40px rgba(56,189,248,.25)}
+.hidden{display:none}
+h2{text-align:center;font-size:32px;font-weight:900;text-shadow:0 0 15px #38bdf8}
+input,textarea,button{width:100%;padding:14px;margin:8px 0;border-radius:10px;font-size:15px}
+input,textarea{background:#020617;color:white;border:1px solid #38bdf8}
+button{font-weight:900;border:none;cursor:pointer}
+#btnMulai{font-size:22px;padding:18px}
+.btn-on{background:#22c55e;color:#022c22;box-shadow:0 0 25px #22c55e}
+.btn-off{background:#dc2626;color:white;box-shadow:0 0 25px #dc2626}
+#btnMulai:disabled{cursor:not-allowed;opacity:.7}
+#adminAccess{position:fixed;top:15px;right:15px;background:linear-gradient(135deg,#16a34a,#22c55e);color:white;padding:8px 14px;border-radius:10px;font-weight:900;font-size:12px;cursor:pointer;box-shadow:0 0 15px rgba(34,197,94,.8);transition:.3s;z-index:9999}
+#adminAccess:hover{background:linear-gradient(135deg,#dc2626,#ef4444);box-shadow:0 0 20px rgba(239,68,68,.9);transform:scale(1.05)}
+</style>
+</head>
+<body>
+
+<div id="adminAccess" onclick="goAdmin()">ADMIN</div>
+
+<div id="form" class="box hidden">
+<h2>Formulir Peserta</h2>
+<input id="nama" placeholder="Nama lengkap">
+<input id="umur" type="number" placeholder="Umur">
+<input id="hp" placeholder="No HP">
+<input id="email" placeholder="Email">
+<textarea id="tujuan" placeholder="Tujuan ikut lomba"></textarea>
+<textarea id="uang" placeholder="Uang lomba dipakai untuk apa"></textarea>
+<button onclick="daftar()">DAFTAR</button>
+</div>
+
+<div id="beranda" class="box hidden">
+<h2>LOMBA CODE</h2>
+<p>⏱️ Waktu pemenang menyelesaikan lomba: <b><span id="durasi">-</span> detik</b></p>
+<p>🏆 Pemenang: <b><span id="pemenang">-</span></b></p>
+<button id="btnMulai" class="btn-off" disabled onclick="mulaiGame()">LOMBA BELUM MULAI</button>
+</div>
+
+<script>
+// INIT STORAGE
+if(!localStorage.setting) localStorage.setting = JSON.stringify({aktif:false,durasi:0,pemenang:"-"});
+if(!localStorage.peserta) localStorage.peserta="[]";
+
+// FORM DAFTAR
+function daftar(){
+  if(!/^[a-zA-Z\s]{3,}$/.test(nama.value)) return alert("Nama tidak valid");
+  if(umur.value<10) return alert("Umur tidak valid");
+  if(!/^[0-9]{10,}$/.test(hp.value)) return alert("HP tidak valid");
+  if(!/^\S+@\S+\.\S+$/.test(email.value)) return alert("Email tidak valid");
+  if(tujuan.value.length<5) return alert("Tujuan tidak jelas");
+  if(uang.value.length<5) return alert("Penjelasan uang tidak jelas");
+
+  let data = JSON.parse(localStorage.peserta);
+  data.push({nama:nama.value,umur:umur.value,hp:hp.value,email:email.value,tujuan:tujuan.value,uang:uang.value});
+  localStorage.peserta = JSON.stringify(data);
+  localStorage.sudahDaftar="true";
+  localStorage.namaPeserta=nama.value;
+  localStorage.waktuMulai=Date.now();
+  tampilBeranda();
+}
+
+// LOAD BERANDA
+function loadBeranda(){
+  const s=JSON.parse(localStorage.setting);
+  durasi.innerText=s.durasi;
+  pemenang.innerText=s.pemenang;
+  if(s.aktif){btnMulai.disabled=false;btnMulai.className="btn-on";btnMulai.innerText="MULAI";}
+  else{btnMulai.disabled=true;btnMulai.className="btn-off";btnMulai.innerText="LOMBA BELUM MULAI";}
+}
+
+function tampilBeranda(){form.classList.add("hidden");beranda.classList.remove("hidden");loadBeranda();}
+function tampilForm(){form.classList.remove("hidden");beranda.classList.add("hidden");}
+function mulaiGame(){window.location.href="soalno1.html";}
+function goAdmin(){window.location.href="admin.html";}
+
+// AUTO LOAD SAAT REFRESH
+if(localStorage.sudahDaftar==="true"){tampilBeranda();}else{tampilForm();}
+
+// TAMPILKAN PEMENANG JIKA ADA
+const winner=localStorage.getItem("pemenang");
+if(winner){pemenang.innerText=winner; const waktu=localStorage.getItem("waktuSelesai")||"-"; durasi.innerText=waktu;}
+</script>
+
+</body>
+</html>

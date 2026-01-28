@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Admin Panel - Lomba Code</title>
+
+<style>
+body{
+  background:#020617;
+  color:white;
+  font-family:Arial,sans-serif;
+  padding:20px;
+}
+.box{
+  max-width:900px;
+  margin:auto;
+  padding:25px;
+  border-radius:20px;
+  box-shadow:0 0 40px rgba(34,197,94,.35);
+}
+.hidden{display:none}
+
+h2{
+  text-align:center;
+  font-size:32px;
+  font-weight:900;
+  color:#22c55e;
+  text-shadow:0 0 15px #22c55e;
+}
+
+h3{margin-top:25px}
+
+input,button{
+  padding:12px;
+  margin:6px 0;
+  border-radius:10px;
+  font-size:14px;
+}
+input{
+  width:100%;
+  background:#020617;
+  color:white;
+  border:1px solid #22c55e;
+}
+button{
+  font-weight:900;
+  border:none;
+  cursor:pointer;
+}
+
+.btn-on{
+  background:#22c55e;
+  color:#022c22;
+}
+.btn-off{
+  background:#dc2626;
+  color:white;
+}
+.btn-del{
+  background:#7f1d1d;
+  color:white;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:15px;
+}
+th,td{
+  border:1px solid #22c55e;
+  padding:8px;
+  text-align:center;
+}
+th{
+  background:#022c22;
+}
+</style>
+</head>
+<body>
+
+<!-- ========== LOGIN ========== -->
+<div id="loginBox" class="box">
+<h2>LOGIN ADMIN</h2>
+<input id="password" type="password" placeholder="Password admin">
+<button class="btn-on" onclick="login()">LOGIN</button>
+</div>
+
+<!-- ========== PANEL ADMIN ========== -->
+<div id="panelBox" class="box hidden">
+<h2>ADMIN PANEL</h2>
+
+<h3>Pengaturan Lomba</h3>
+<input id="durasi" type="number" placeholder="Durasi lomba (detik)">
+<button class="btn-on" onclick="simpanDurasi()">SIMPAN DURASI</button>
+
+<br><br>
+<button class="btn-on" onclick="setAktif(true)">AKTIFKAN LOMBA</button>
+<button class="btn-off" onclick="setAktif(false)">MATIKAN LOMBA</button>
+
+<hr style="margin:25px 0;border-color:#22c55e">
+
+<h3>Daftar Peserta</h3>
+<table>
+<thead>
+<tr>
+  <th>Nama</th>
+  <th>Umur</th>
+  <th>No HP</th>
+  <th>Email</th>
+  <th>Aksi</th>
+</tr>
+</thead>
+<tbody id="tabelPeserta"></tbody>
+</table>
+</div>
+
+<script>
+// ========== KONFIG ==========
+const ADMIN_PASS = "logic-test999";
+
+// ========== INIT STORAGE ==========
+if(!localStorage.setting){
+  localStorage.setting = JSON.stringify({
+    aktif:false,
+    durasi:60,
+    pemenang:"-"
+  });
+}
+if(!localStorage.peserta){
+  localStorage.peserta = "[]";
+}
+
+// ========== AUTO LOGIN ==========
+if(sessionStorage.adminLogin === "true"){
+  loginBox.classList.add("hidden");
+  panelBox.classList.remove("hidden");
+  loadPeserta();
+}
+
+// ========== LOGIN ==========
+function login(){
+  if(password.value === ADMIN_PASS){
+    sessionStorage.adminLogin = "true";
+    loginBox.classList.add("hidden");
+    panelBox.classList.remove("hidden");
+    loadPeserta();
+  }else{
+    alert("❌ Password salah");
+  }
+}
+
+// ========== ADMIN ACTION ==========
+function simpanDurasi(){
+  let s = JSON.parse(localStorage.setting);
+  s.durasi = parseInt(durasi.value);
+  localStorage.setting = JSON.stringify(s);
+  alert("✅ Durasi disimpan");
+}
+
+function setAktif(status){
+  let s = JSON.parse(localStorage.setting);
+  s.aktif = status;
+  localStorage.setting = JSON.stringify(s);
+  alert(status ? "🟢 Lomba diaktifkan" : "🔴 Lomba dimatikan");
+}
+
+// ========== PESERTA ==========
+function loadPeserta(){
+  let data = JSON.parse(localStorage.peserta);
+  tabelPeserta.innerHTML = "";
+
+  if(data.length === 0){
+    tabelPeserta.innerHTML =
+      `<tr><td colspan="5">Belum ada peserta</td></tr>`;
+    return;
+  }
+
+  data.forEach((p,i)=>{
+    tabelPeserta.innerHTML += `
+    <tr>
+      <td>${p.nama}</td>
+      <td>${p.umur}</td>
+      <td>${p.hp}</td>
+      <td>${p.email}</td>
+      <td>
+        <button class="btn-on" onclick="jadikanPemenang('${p.nama}')">
+          🏆
+        </button>
+        <button class="btn-del" onclick="hapusPeserta(${i})">
+          🗑️
+        </button>
+      </td>
+    </tr>`;
+  });
+}
+
+function jadikanPemenang(nama){
+  let s = JSON.parse(localStorage.setting);
+  s.pemenang = nama;
+  localStorage.setting = JSON.stringify(s);
+  alert("🏆 Pemenang ditetapkan: " + nama);
+}
+
+// ========== DELETE PESERTA ==========
+function hapusPeserta(index){
+  if(!confirm("Yakin hapus data peserta ini?")) return;
+
+  let data = JSON.parse(localStorage.peserta);
+  data.splice(index,1);
+  localStorage.peserta = JSON.stringify(data);
+  loadPeserta();
+}
+</script>
+
+</body>
+</html>

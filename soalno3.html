@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Soal No 3</title>
+<style>
+body{background:#020617;color:white;font-family:Arial;padding:20px}
+.box{max-width:600px;margin:auto;padding:25px;border-radius:20px;box-shadow:0 0 40px rgba(56,189,248,.25)}
+h2{text-align:center;font-size:28px;font-weight:900;text-shadow:0 0 15px #38bdf8;margin-bottom:10px}
+p{margin:10px 0;font-size:16px}
+input,button{width:100%;padding:12px;margin:8px 0;border-radius:10px;font-size:15px}
+input{background:#020617;color:white;border:1px solid #38bdf8}
+button{font-weight:900;border:none;cursor:pointer;background:#22c55e;color:#022c22;box-shadow:0 0 25px #22c55e}
+.easter{color:#facc15;font-size:14px;margin-top:5px;display:none}
+a{color:#38bdf8;font-weight:900;text-decoration:none}
+a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+
+<div class="box">
+<h2>Soal No 3</h2>
+<p>Siapa pembunuhnya?</p>
+<p>Carilah passwordnya.</p>
+<p>Destinasi: <b>Google → Google → Mediafire → WhatsApp</b></p>
+
+<input id="jawab" placeholder="Masukkan kode di web">
+<button onclick="cekJawaban()">KIRIM</button>
+<p class="easter" id="hint">💡 Hint: kode clue lanjutan akan muncul setelah input benar</p>
+<div id="linkMediafire" style="margin-top:10px;"></div>
+</div>
+
+<script>
+// Step tracker di localStorage
+if(!localStorage.soal3_step) localStorage.soal3_step = "0";
+let step = parseInt(localStorage.soal3_step);
+
+// Input web yang valid
+const KODE_CLUE = "306";       // memunculkan link Mediafire
+const JAWABAN_FINAL = "brainly"; // jawaban pemenang
+
+// Salah input counter
+if(!localStorage.soal3_fail) localStorage.soal3_fail = 0;
+
+function cekJawaban(){
+  const input = document.getElementById("jawab").value.trim().toLowerCase();
+
+  // Step 0: input 306 → munculin link Mediafire
+  if(step===0){
+    if(input===KODE_CLUE){
+      step=1;
+      localStorage.soal3_step=step;
+      document.getElementById("linkMediafire").innerHTML=`<p>🎯 Clue lanjutan: <a href="https://www.mediafire.com/file/pb56a7sj6drzf3s/petunjuk_soal_no_3.zip/file" target="_blank">Download file Mediafire</a></p>`;
+      alert("Kode valid! Link Mediafire muncul. Gunakan clue di file zip untuk langkah selanjutnya.");
+      document.getElementById("jawab").value="";
+      return;
+    } else {
+      gagal();
+      return alert("Kode salah! Pastikan input sesuai harga barang.");
+    }
+  }
+
+  // Step 1: jawaban final brainly
+  if(step===1){
+    if(input===JAWABAN_FINAL){
+      const waktuMulai = parseInt(localStorage.getItem("waktuMulai"))||Date.now();
+      const waktuSelesai = Math.floor((Date.now()-waktuMulai)/1000);
+      const nama = localStorage.getItem("namaPeserta")||"Peserta Misterius";
+      localStorage.setItem("pemenang", nama);
+      localStorage.setItem("waktuSelesai", waktuSelesai);
+      alert(`SELAMAT! Kamu menyelesaikan soal dalam ${waktuSelesai} detik.`);
+      window.location.href="winner.html";
+    } else {
+      gagal();
+      return alert("Jawaban final salah, periksa kembali clue dari WhatsApp Bot.");
+    }
+  }
+}
+
+function gagal(){
+  localStorage.soal3_fail = parseInt(localStorage.soal3_fail)+1;
+  if(localStorage.soal3_fail>=3){
+    document.getElementById("hint").style.display="block";
+  }
+}
+</script>
+
+</body>
+</html>

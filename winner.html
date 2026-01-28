@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Pemenang Lomba</title>
+<style>
+body{
+  background:#020617;
+  color:white;
+  font-family:Arial;
+  padding:20px;
+  text-align:center;
+}
+h1{
+  font-size:36px;
+  font-weight:900;
+  text-shadow:0 0 20px #38bdf8;
+}
+p{
+  font-size:20px;
+  margin-top:15px;
+}
+a{
+  color:#22c55e;
+  font-weight:900;
+  text-decoration:none;
+}
+a:hover{
+  text-decoration:underline;
+}
+</style>
+</head>
+<body>
+
+<h1>🏆 SELAMAT! 🏆</h1>
+<p>Nama Pemenang: <b id="namaPemenang">-</b></p>
+<p>Waktu Menyelesaikan Lomba: <b id="waktuPemenang">-</b> detik</p>
+<p>Silahkan screenshot halaman ini dan kirim ke WhatsApp:</p>
+<p><a href="https://wa.me/6283175915583" target="_blank">📱 Chat ke 0831-7591-5583</a></p>
+
+<script>
+const nama = localStorage.getItem("pemenang") || "-";
+const waktu = localStorage.getItem("waktuSelesai") || "-";
+document.getElementById("namaPemenang").innerText = nama;
+document.getElementById("waktuPemenang").innerText = waktu;
+</script>
+
+</body>
+</html>
